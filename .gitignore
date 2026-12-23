@@ -1,0 +1,24 @@
+# dependencies
+node_modules/
+
+# build outputs
+dist/
+src-tauri/target/
+src-tauri/gen/
+
+# runtime / audit
+*.log
+audit-*.log
+update-history.json
+*.new
+.new_src/
+
+# IDE / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# env
+.env.local
+.env.*.local

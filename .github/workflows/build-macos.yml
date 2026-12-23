@@ -1,0 +1,31 @@
+name: Build macOS Installer
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+
+jobs:
+  macos:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: actions/setup-node@v4
+        with: { node-version: '20' }
+      - run: npm install --legacy-peer-deps
+      - run: npm run tauri:build -- --bundles app
+      - name: Create PKG
+        run: |
+          VERSION=$(node -p "require('./package.json').version")
+          pkgbuild --component src-tauri/target/release/bundle/macos/toneMaster.app \
+            --install-location /Applications --identifier com.tonemaster.app \
+            --version "$VERSION" component.pkg
+          productbuild --package component.pkg "toneMaster-${VERSION}.pkg"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: toneMaster-macos-pkg
+          path: '*.pkg'
+      - uses: actions/upload-artifact@v4
+        with:
+          name: toneMaster-macos-app
+          path: 'src-tauri/target/release/bundle/macos/toneMaster.app'
